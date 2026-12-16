@@ -1,0 +1,621 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks,hyperfootnotes=false,pdftitle={The Computational Limits of Cooperation: State Complexity and the Folk Theorem},pdfauthor={Tohid Atashbar}]{hyperref}
+\usepackage{etoolbox}
+\DeclareTextCommandDefault{\textasteriskcentered}{\ensuremath{*}}
+\DeclareTextCommandDefault{\textbullet}{\ensuremath{\bullet}}
+\DeclareTextCommandDefault{\textsection}{\ensuremath{\mathsection}}
+\DeclareTextCommandDefault{\textdagger}{\ensuremath{\dagger}}
+\DeclareTextCommandDefault{\textdaggerdbl}{\ensuremath{\ddagger}}
+\renewcommand{\baselinestretch}{1.213}
+\AtBeginEnvironment{table}{\renewcommand{\baselinestretch}{1}\selectfont}
+\AtBeginEnvironment{tabular}{\renewcommand{\baselinestretch}{1}\selectfont}
+\makeatletter
+\renewcommand\@biblabel[1]{}
+\renewenvironment{thebibliography}[1]{\section*{References}%
+  \list{}{\usecounter{enumiv}\setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}\setlength{\leftmargin}{1.5em}%
+  \setlength{\itemindent}{-1.5em}\setlength{\itemsep}{3pt}\setlength{\parsep}{0pt}}%
+  \sloppy\clubpenalty4000\widowpenalty4000\sfcode`\.=\@m}{\endlist}
+\makeatother
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\C}{\mathcal C}
+\newcommand{\norm}[1]{\lVert #1\rVert_\infty}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\supp}{\operatorname{supp}}
+\title{The Computational Limits of Cooperation\\[6pt] \large State Complexity and the Folk Theorem}
+\author{Tohid Atashbar\thanks{The views expressed in this paper are those of the author and do not necessarily
+represent the views of the IMF, its Executive Board, or IMF management.}}
+\date{Version 1.0, 16 December 2026\\[2pt] \small Not yet peer reviewed}
+\begin{document}
+\maketitle
+\begin{abstract}
+How many internal states must each player's strategy have to implement a feasible payoff vector in a repeated game? The limits studied here are limits on the number of states of the finite machine that carries out a player's strategy; computing time is not measured. Each player uses one machine, which may randomize privately in its actions and its transitions, and all players observe the action profile and a public signal with $r$ equally likely values. For the class of games with a pure stage Nash equilibrium that gives every player at least $1/4$ less than the target, and with action sets that may grow with the number $N$ of players, we show that the worst-case number of states per player needed for a subgame-perfect equilibrium within $\eps$ of the target is of order $1+\ln N/(r\eps^2)$. The lower bound holds for every discount factor and even when incentives are ignored; it is proved for $N\ge2^{50}+2$ and for accuracies in an explicit range. The upper bound is attained by exact subgame-perfect equilibria of deterministic machines once players are patient enough. The lower bound comes from a game in which two coordinators must agree on one of many labels: each coordinator's most likely label in each state and signal yields a lottery with few labels that approximates the target. It needs the restriction to one machine per player, all of whose states are counted: if a player could privately draw one of several machines before play and only the size of each machine were counted, fewer states could suffice for the same accuracy (in an example, four per coordinator instead of sixteen). In a member of this family with 254 players, no public signal ($r=1$), accuracy $0.015$ and discount factor $0.99$, the least number of states per player is exactly ten. If the control of the label is split among pairs of players with two actions each, two states per player suffice for patient players. When the target is close to the average of a short deterministic cycle of length $K$, the standard cycle with reversion to the stage equilibrium enforces it with one state beyond the $K$ states of the cycle.
+\end{abstract}
+
+\noindent\textbf{Keywords:} repeated games; finite automata; strategic complexity; bounded memory; folk theorem; public randomization; sparse approximation.
+
+\noindent\textbf{JEL codes:} C72, C73.
+
+\section{Introduction}
+Two suppliers each choose one of many projects every period. A project succeeds only if both suppliers choose it. Different communities benefit from different projects, and a target distribution of benefits requires that many projects be used over time. The suppliers want to agree, and the target wants variety. Can patience reconcile the two if each supplier can keep only a few internal states?
+
+A supplier can randomize among many projects in a single state, but the other supplier does not see that private draw. If the two suppliers usually agree, then the first supplier's most likely project in its current state predicts the project that is actually chosen, except with small probability. These predictions form a short list, with at most one entry per state and value of the public signal. A sufficiently varied collection of community payoffs cannot be approximated by any short list. This connects the number of states of each individual machine with the number of projects needed to approximate a payoff vector.
+
+For the converse, a fixed schedule lets the players agree without exchanging messages. A public signal multiplies the number of profiles available in each phase of the schedule. A common stage equilibrium played forever after any deviation enforces the schedule. The approximation concerns only the target payoff; the equilibrium incentives hold exactly.
+
+\paragraph{What is measured.} The word ``computational'' in the title refers to the number of states only, in the sense of the literature on finite automata in repeated games: the resource is the number of states of the machine that carries out a player's strategy, that is, the amount of information about the past that the player keeps. We do not count computing time, which is a different question (Section~\ref{sec:lit}), and we do not count the size of the tables that describe a machine's outputs and transitions. A machine with few states may still need large tables when the action sets are large.
+
+\paragraph{One machine per player.} Each player uses a single machine, and all of its states are counted. Randomization enters only through the machine's initial state, its output law and its update law. A player who drew one of several machines at random before play would, in this accounting, use one machine whose states are those of all the machines together. The lower bound depends on this: if only the size of each machine drawn were counted, two coordinators could agree on many more labels than their states allow (Remark~\ref{rem:mixed}). Mixed strategies over machines of a given size are the setting of the literature on concealed correlation under bounded complexity (Bavly and Neyman, 2014; Peretz, 2013).
+
+\paragraph{Results.} (i) For games with a common pure stage Nash equilibrium that leaves every player a margin of $1/4$ below the target, the worst-case number of states per player is of order $1+\ln N/(r\eps^2)$ (Theorem~\ref{th:main}), for a range of accuracies $\eps$ and for very many players $N$. The lower bound holds for all discount factors and for all machine profiles, equilibrium or not (Lemmas~\ref{lem:sparse} and~\ref{lem:matrix}); the upper bound holds for all games in the class (Proposition~\ref{prop:upper}). (ii) In a family of games with explicit constants, the least number of states per player is exactly ten in a game with 254 players without a public signal ($r=1$), at accuracy $0.015$ and discount factor $0.99$ (Proposition~\ref{prop:finite}). (iii) When the same projects are controlled by pairs of players with two actions each, two states per player suffice for patient players (Proposition~\ref{prop:binary}). (iv) If the target is close to the average payoff of a deterministic cycle of length $K$, the standard cycle with reversion to the stage equilibrium gives an exact subgame-perfect equilibrium with $K+1$ states per player (Proposition~\ref{prop:cycle}); we record it for the count of states.
+
+The distinction between coordination and enforcement matters. The lower bound in (i) is a constraint on coordination: it holds for a planner who chooses all machines and ignores incentives. Result (iv) shows that, in the class considered, enforcement adds only one state to a short common schedule; there the punishment state is free because the number of states is a cap, not a cost. Whether incentives alone can force a large number of states remains open (Section~\ref{sec:enforce}).
+
+\section{Relation to earlier work}\label{sec:lit}
+\paragraph{Repeated games and the standard ingredients.} Fudenberg and Maskin (1986) prove the folk theorem for discounted repeated games. The class $\C_N$ of Section~\ref{sec:model} is narrower: it assumes a common pure stage Nash equilibrium that every player prefers to leave by a fixed margin, and the construction of Proposition~\ref{prop:upper} uses reversion to that equilibrium forever after a deviation, as in Friedman (1971). Replacing public randomization by deterministic cycles of pure profiles for patient players goes back to Sorin (1986) and Fudenberg and Maskin (1991). The one-shot deviation principle (Lemma~\ref{lem:oneshot}) is standard; see, for example, Mailath and Samuelson (2006).
+
+\paragraph{Finite automata.} Repeated games played by finite automata are studied, among others, by Neyman (1985) and Rubinstein (1986). Kalai and Stanford (1988) measure the complexity of a strategy by the number of distinct strategies it induces after histories, which equals the number of states of the smallest automaton implementing it, and they show that every subgame-perfect equilibrium payoff can be approximated by a subgame-perfect $\eps$-equilibrium of finite complexity. The constructions here give exact equilibria and count their states. In Rubinstein (1986) and Abreu and Rubinstein (1988) players minimize the number of states after payoffs, so a state that is never used on the path is costly; here the number of states is a cap, not a cost, and a punishment state used only after deviations is admissible. Hern\'andez and Solan (2016) study costly memory with mixed automata. Two-player games with automata of different sizes are studied by Ben-Porath (1993), Neyman (1998) and Neyman and Okada (2000); Neyman and Okada (1999) measure the randomness of bounded strategies by strategic entropy.
+
+\paragraph{Bounded recall and bounded memory.} The closest results on memory and accuracy are folk theorems with bounded recall. Barlo, Carmona and Sabourian (2009) show that with rich action spaces one period of recall suffices, because one action profile can encode the history; Remark~\ref{rem:recall} notes the same effect. For finite games, Barlo, Carmona and Sabourian (2016, Theorem~1) show, for games whose feasible set has nonempty interior (or two-player games with a strictly individually rational feasible payoff), that every feasible payoff profile at least the pure minmax profile can be approximated, for all discount factors above a threshold, by a pure subgame-perfect equilibrium with recall $M$, where $M$ depends on the accuracy but not on the discount factor or the target. This is the closest precedent for the lower half of Theorem~\ref{th:main}: with pure strategies and finite memory, play eventually cycles and memory must grow with accuracy. Lemma~\ref{lem:sparse} plays the same role when machines randomize privately; then a single machine can produce unbounded variety, and the need to agree is what limits it. Mailath and Olszewski (2011) prove folk theorems with bounded recall under perfect and almost perfect monitoring; the automaton in their proof for a strict Nash punishment, a cycle with reversion, is the construction of Proposition~\ref{prop:cycle}. In these results the game is fixed. Theorem~\ref{th:main} lets the number of players and the accuracy vary together and counts machine states rather than periods of recall.
+
+\paragraph{Correlation and coordination.} Correlation among bounded players can be generated through the public history and concealed from other bounded players (Bavly and Neyman, 2014; Peretz, 2013), and Bavly and Peretz (2019) bound the extent of such correlation by the ratio of recall capacities. Lemma~\ref{lem:sparse} allows the states of the two coordinators to be correlated in this way and uses only the independence of their fresh private draws given the current states and the public signal (Remark~\ref{rem:sparse}). Gossner and Hern\'andez (2003) relate the size of an automaton to the length of a sequence it can follow with few mismatches.
+
+\paragraph{Computing time.} Borgs, Chayes, Immorlica, Kalai, Mirrokni and Papadimitriou (2010) show that finding an approximate Nash equilibrium of a repeated game with three players is as hard as PPAD for randomized polynomial time, and Halpern, Pass and Seeman (2019) show that this changes when players are modeled as polynomial-time machines under cryptographic assumptions. These papers measure computing time; this paper counts states only.
+
+\paragraph{Sparse approximation.} The sampling step of Proposition~\ref{prop:upper} is the argument of Alth\"ofer (1994) and Lipton and Young (1994, Theorem~2), applied to joint pure profiles with a union bound over the $N$ coordinates; Lipton, Markakis and Mehta (2003) use the same idea for approximate Nash equilibria. Approximate Carath\'eodory theorems in $\ell_p$ norms are due to Barman (2018), and Mirrokni, Paes Leme, Vladu and Wong (2017, Theorem~5.1) show that of order $p/\eps^2$ points are necessary in $\ell_p$ for $2\le p<\infty$. Lemma~\ref{lem:matrix} is a variant of Klein and Young (2015, Theorem~5.6), which gives, for random zero-one matrices with entry probability $p\in(0,1/2)$, support lower bounds of order $p^{-1}\eps^{-2}\ln m$ for every $(1+\eps)$-approximate mixed strategy, for $\eps$ up to $1/10$; the proof of Lemma~\ref{lem:matrix} follows their discrepancy argument (Klein and Young, 2015, Lemma~5.4). We give a proof because the reduction of Lemma~\ref{lem:sparse} needs additive accuracy in the sup norm at entry probability $1/2$ and the accuracy range $\eps\le1/32$. Their Theorem~5.6 gives bounds of the same order for entry probabilities below $1/2$ and multiplicative accuracy. What links these arguments to repeated games is Lemma~\ref{lem:sparse}, which converts approximate agreement between two machines into a lottery with few labels for each machine separately.
+
+\section{Model}\label{sec:model}
+\paragraph{Stage game and repeated game.} A stage game $G$ has players $i=1,\ldots,N$, finite nonempty action sets $A_i$ and payoffs $u_i:A\to[0,1]$, where $A=\prod_iA_i$; write $u=(u_1,\ldots,u_N)$. It is played at dates $t=0,1,2,\ldots$. Fix an integer $r\ge1$ and let $\Omega_r=\{1,\ldots,r\}$. At the start of date $t$ a public signal $\omega_t$ is drawn from the uniform distribution on $\Omega_r$, independently of everything else, and observed by all players. The players then choose actions simultaneously, and the action profile $a_t\in A$ is observed by all players (perfect monitoring). For $r=1$ the signal carries no information. The public history at the start of date $t$ is $h^t=(\omega_0,a_0,\ldots,\omega_{t-1},a_{t-1})$, and a player who chooses at date $t$ knows $(h^t,\omega_t)$. Payoffs are discounted with a common factor $0<\delta<1$ and normalized: the payoff of player $i$ from a play is $(1-\delta)\sum_{t\ge0}\delta^tu_i(a_t)\in[0,1]$. For vectors, $\norm{y}=\max_i|y_i|$.
+
+\begin{definition}[Machine]\label{def:machine}
+A \emph{machine} for player $i$ consists of a finite set $Q_i$ of \emph{states}, an initial distribution $\pi_i$ on $Q_i$, an \emph{output law} $\sigma_i$ that assigns a probability distribution $\sigma_i(q,\omega)$ on $A_i$ to every state $q$ and signal $\omega$, and an \emph{update law} $\tau_i$ that assigns a probability distribution $\tau_i(q,\omega,a)$ on $Q_i$ to every state $q$, signal $\omega$ and action profile $a\in A$. The machine operates as follows. Its initial state $q_{i,0}$ is drawn from $\pi_i$, independently of the other players' initial states. At date $t$, in state $q_{i,t}$ and after the signal $\omega_t$, the player's action $a_{i,t}$ is drawn from $\sigma_i(q_{i,t},\omega_t)$; after the profile $a_t$ is observed, the next state $q_{i,t+1}$ is drawn from $\tau_i(q_{i,t},\omega_t,a_t)$. Every draw uses fresh randomness: conditional on everything that has happened before it (all states, signals and actions so far, and the current signal), each draw has the stated law, and the draws of different players at the same stage are independent. The \emph{number of states} of the machine is $|Q_i|$. A machine is \emph{deterministic} if $\pi_i$, $\sigma_i$ and $\tau_i$ are point masses. Each player uses a single machine: a player who draws one of several machines at random before play uses the machine whose state set is the disjoint union of their state sets, with the corresponding initial distribution, and all of these states are counted.
+\end{definition}
+
+The laws $\sigma_i$ and $\tau_i$ do not depend on the date. The state is therefore everything the player retains: the action at date $t$ depends on the past only through $q_{i,t}$, and there is no clock or record of past play outside the state. The update may use the entire observed profile $a_t$, including the player's own action. A \emph{machine profile} is a list of machines, one per player. With the signals it determines a probability distribution over plays; let $V_i$ be the expected normalized payoff of player $i$, evaluated at date $0$ before the first signal, and $V=(V_1,\ldots,V_N)$.
+
+\paragraph{Strategies and equilibrium.} A \emph{strategy} of player $i$ assigns a probability distribution on $A_i$ to every pair $(h^t,\omega_t)$. A strategy is \emph{public and pure} if each of these distributions is a point mass. A deviating player may use any strategy, including strategies that are not carried out by a machine with few states. A machine induces a strategy as follows. If the machine is deterministic, its state after any public history $h^t$ is the deterministic function $q_i(h^t)$ obtained by applying the update law along $h^t$, and the induced strategy plays $\sigma_i(q_i(h^t),\omega_t)$; it is public and pure and is defined at every history, also after histories in which the player itself has deviated. If the machine randomizes, it defines a mixed strategy, and since players have perfect recall Kuhn's theorem (Kuhn, 1953) gives an equivalent strategy in the above sense: at $(h^t,\omega_t)$ it plays the conditional law of $a_{i,t}$ given the public record, at every history that the player's own machine reaches with positive probability.
+
+\begin{definition}[Subgame-perfect machine profile]\label{def:spe}
+A profile of strategies is a \emph{subgame-perfect equilibrium} (SPE) if after every public history $h^t$, and after every pair $(h^t,\omega_t)$, no player can raise her expected normalized continuation payoff by changing her own strategy, the other strategies being fixed. A machine profile is an SPE if the profile of strategies that it induces is an SPE. For a randomizing machine the induced strategy is not determined at histories that its own machine reaches with probability zero; there any completion may be chosen.
+\end{definition}
+
+The results below do not depend on how the strategies of randomizing machines are completed at such histories: the lower bounds hold for every machine profile, equilibrium or not, and the constructions use deterministic machines.
+
+\begin{definition}[The class and the state requirement]\label{def:class}
+Let $\C_N$ be the set of pairs $(G,v)$ in which $G$ is a stage game with $N$ players (and arbitrary finite action sets), $v$ is a \emph{feasible target}, that is, $v$ lies in the convex hull of $u(A)$, and there is a pure stage Nash equilibrium $a^0$ of $G$ with
+\[
+ v_i-u_i(a^0)\ge 1/4\qquad\text{for every player }i.
+\]
+For $(G,v)\in\C_N$, an accuracy $\eps>0$, an integer $r\ge1$ and a discount factor $\delta$, let $m^*(G,v;\eps,r,\delta)$ be the least integer $m\ge1$ such that some machine profile in which every machine has at most $m$ states is an SPE of the repeated game with signal set $\Omega_r$ and discount factor $\delta$ and satisfies $\norm{V-v}\le\eps$; it is $+\infty$ if there is no such $m$. The \emph{state requirement} is
+\[
+ M(N,\eps,r,\delta)=\sup_{(G,v)\in\C_N}m^*(G,v;\eps,r,\delta).
+\]
+\end{definition}
+
+The cap $m$ is per player: every machine in the profile has at most $m$ states. The number of states is a cap, not a cost: unlike the machine games of Rubinstein (1986) and Abreu and Rubinstein (1988), in which players minimize the number of states after payoffs, a state that is used only after deviations costs nothing here as long as the cap is respected. Dropping the equilibrium requirement gives the least number of states that a planner who chooses all machines needs to come within $\eps$ of $v$; the lower bounds below are proved for this smaller number. The number $1/4$ is a normalization; any fixed positive margin changes only the constants.
+
+\section{Main result}\label{sec:main}
+
+\begin{theorem}\label{th:main}
+Let $N\ge 2^{50}+2$ and $d=N-2$. Let $\eps$ satisfy $d^{-1/10}\le\eps\le1/32$, let $r\ge1$ be an integer, and put
+\[
+ k=\left\lfloor\frac{\ln d}{1024\,\eps^2}\right\rfloor,\qquad
+ L=\left\lceil\frac{2\ln(4N)}{r\eps^2}\right\rceil .
+\]
+\begin{enumerate}
+\item[(a)] For every discount factor $0<\delta<1$,
+\[
+ M(N,\eps,r,\delta)\ \ge\ \max\Big\{1,\Big\lceil\frac{k+1}{r}\Big\rceil\Big\},
+\]
+and the same bound holds for machine profiles that are not equilibria.
+\item[(b)] If $1-\delta\le\eps/(2L)$, then $M(N,\eps,r,\delta)\le L+1$.
+\item[(c)] Consequently, if $1-\delta\le\eps/(2L)$,
+\[
+ \frac1{1026}\Big(1+\frac{\ln N}{r\eps^2}\Big)\ \le\ M(N,\eps,r,\delta)\ \le\ 2.08\Big(1+\frac{\ln N}{r\eps^2}\Big).
+\]
+\end{enumerate}
+\end{theorem}
+
+Part (b) holds for every $N\ge2$ and every $0<\eps\le1/32$ (Proposition~\ref{prop:upper}). The constants in (c) are absolute and hold for all integers $r\ge1$, including the case $L=1$, in which both bounds are of order one. The lower bound is proved with stage games in which two players have $d$ actions each, so the class must allow action sets that grow with $N$. The range of accuracies is nonempty exactly when $d\ge32^{10}=2^{50}$, and the theorem holds on this whole range; the range itself is a sufficient condition from the proof and may be far from necessary. For every $N\ge4$ the upper bound $L+1\le4(1+\ln N/(r\eps^2))$ also holds. For games of moderate size, Proposition~\ref{prop:finite} gives explicit lower and upper bounds for one family of games.
+
+\begin{proof}[Proof of (c) from (a) and (b)]
+Put $y=\ln N/(r\eps^2)$. Since $d\ge2^{50}$, $\ln N-\ln d=\ln(1+2/d)\le2/d\le\ln N/1025$, so $\ln d\ge\frac{1024}{1025}\ln N$ and $k+1>\ln d/(1024\eps^2)\ge\ln N/(1025\eps^2)$. By (a), $M\ge\max\{1,(k+1)/r\}\ge\max\{1,y/1025\}\ge(1+y)/1026$: if $y\le1025$ the maximum is at least $1\ge(1+y)/1026$, and otherwise $y/1025\ge(1+y)/1026$. By (b), $M\le L+1<2+2\ln(4N)/(r\eps^2)=2+2y+2\ln4/(r\eps^2)\le2+2.08y\le2.08(1+y)$, because $\ln4\le0.04\ln N$ for $N\ge2^{50}$. For $N\ge4$, $\ln4\le\ln N$ gives $L+1\le2+4y\le4(1+y)$.
+\end{proof}
+
+Part (a) is proved in Section~\ref{sec:lower} and part (b) in Section~\ref{sec:upper}.
+
+\section{The lower bound: coordination with few states}\label{sec:lower}
+\subsection{A coordination game}
+Fix integers $d\ge2$ and $n\ge1$ and a matrix $A\in[0,1]^{d\times n}$. The game $G_A$ has $d+2$ players. Players $1$ and $2$ are \emph{coordinators}; each chooses a \emph{label} in $[n]=\{1,\ldots,n\}$. Players $3,\ldots,d+2$ are \emph{beneficiaries}; beneficiary $i\in\{1,\ldots,d\}$ is player $i+2$ and chooses to \emph{participate} or to \emph{grab}. Payoffs are given by the following table.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Outcome & Each coordinator & Beneficiary $i$\\
+\midrule
+All participate, common label $j$ & 1 & $A_{ij}$\\
+All participate, different labels & 0 & 0\\
+Exactly one beneficiary grabs & 0 & 1 if $i$ is the grabber, 0 otherwise\\
+Two or more beneficiaries grab & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Here ``all participate'' means that every beneficiary participates. Call the outcome a \emph{success with label $j$} in the first case and a \emph{failure} otherwise. For a probability vector $x$ on $[n]$ put $v^x=(1,1,Ax)$.
+
+\begin{lemma}[Properties of $G_A$]\label{lem:game}
+(i) The profile $a^0$ in which both coordinators choose label $1$ and every beneficiary grabs is a pure stage Nash equilibrium, and $u(a^0)=0$. (ii) For every probability vector $x$ on $[n]$, $v^x$ is feasible. (iii) If $Ax\ge\frac14\one$ coordinatewise, then $(G_A,v^x)\in\C_{d+2}$.
+\end{lemma}
+\begin{proof}
+(i) At $a^0$ at least two beneficiaries grab, since $d\ge2$, so every payoff is $0$. A coordinator who changes her label leaves at least two grabs, and so does a beneficiary who participates if $d\ge3$. If $d=2$ and one beneficiary participates, the other is the only grabber and the deviator receives $0$. No deviation yields a positive payoff. (ii) $v^x=\sum_jx_j\,u(a^{(j)})$, where $a^{(j)}$ is the profile in which both coordinators choose $j$ and all beneficiaries participate. (iii) The coordinators' margin is $1-0\ge1/4$ and beneficiary $i$'s margin is $(Ax)_i-0\ge1/4$.
+\end{proof}
+
+\subsection{Each coordinator reveals a lottery with few labels}
+\begin{lemma}[Modal labels]\label{lem:modal}
+Let $b$ and $c$ be probability vectors on $[n]$ and let $a$ satisfy $b_a=\max_jb_j$. Then
+\[
+ \sum_{j\ne a}b_jc_j\ \le\ b_a(1-c_a)\ \le\ 1-\sum_jb_jc_j .
+\]
+\end{lemma}
+\begin{proof}
+For the first inequality, $b_j\le b_a$ for every $j$, so $\sum_{j\ne a}b_jc_j\le b_a\sum_{j\ne a}c_j=b_a(1-c_a)$. For the second, let two labels be drawn independently from $b$ and $c$. The right side is the probability that they differ, and $b_a(1-c_a)$ is the probability of the smaller event that the first label is $a$ and the second is not.
+\end{proof}
+
+\begin{lemma}[Sparse lottery]\label{lem:sparse}
+Let $x$ be a probability vector on $[n]$, let $0<\delta<1$, $r\ge1$ and $\eps\ge0$, and consider any machine profile in $G_A$ with $\norm{V-v^x}\le\eps$. If coordinator $1$ has $m$ states, there is a probability vector $p$ on $[n]$ with $|\supp p|\le mr$ and
+\[
+ \norm{Ap-Ax}\le3\eps .
+\]
+The same holds for coordinator $2$.
+\end{lemma}
+\begin{proof}
+\emph{Step 1: a random date.} Let $T$ be a random date, independent of the play, with $\Prb(T=t)=(1-\delta)\delta^t$ for $t\ge0$. For every player $i$, $V_i=\sum_t(1-\delta)\delta^t\,\E u_i(a_t)=\E u_i(a_T)$, where the last expectation is over the play and $T$. Let $F$ be the event that the outcome at date $T$ is a failure. A coordinator receives $1$ at a success and $0$ at a failure, so $\Prb(F)=1-V_1\le\eps$, because $v^x_1=1$.
+
+\emph{Step 2: modal labels.} For each state $q$ of coordinator $1$ and each signal $\omega$, let $\alpha(q,\omega)$ be a label of largest probability under $\sigma_1(q,\omega)$, with ties broken by any fixed rule. Let $\ell_T=\alpha(q_{1,T},\omega_T)$ be the modal label at date $T$, and let $p$ be its distribution: $p_j=\Prb(\ell_T=j)$. The function $\alpha$ takes at most $mr$ values, so $|\supp p|\le mr$.
+
+\emph{Step 3: matches away from the modal label.} Let $\mathcal H$ be the information consisting of $T$, all states of all players at dates up to $T$, all actions before date $T$ and all signals up to $\omega_T$. By Definition~\ref{def:machine}, conditional on $\mathcal H$ the two labels chosen at date $T$ are independent, with laws $b=\sigma_1(q_{1,T},\omega_T)$ and $c=\sigma_2(q_{2,T},\omega_T)$, and $\ell_T$ is a most likely label under $b$. Let $E$ be the event that both coordinators choose the same label at date $T$ and that label differs from $\ell_T$, and let $D$ be the event that they choose different labels. By Lemma~\ref{lem:modal}, $\Prb(E\mid\mathcal H)\le\Prb(D\mid\mathcal H)$. Taking expectations, $\Prb(E)\le\Prb(D)\le\Prb(F)\le\eps$, because $D\subseteq F$.
+
+\emph{Step 4: comparison of payoffs.} Let $S^*$ be the event that the outcome at date $T$ is a success with label $\ell_T$. Its complement is the disjoint union of $F$ and of the event that the outcome is a success with a label other than $\ell_T$, which is contained in $E$. Hence $\Prb(\text{not }S^*)\le2\eps$. On $S^*$ beneficiary $i$ receives $A_{i\ell_T}$. All payoffs and all entries of $A$ lie in $[0,1]$, so
+\[
+ |V_{i+2}-\E A_{i\ell_T}|\le\Prb(\text{not }S^*)\le2\eps .
+\]
+By definition of $p$, $\E A_{i\ell_T}=(Ap)_i$. Since $|V_{i+2}-(Ax)_i|\le\eps$, the triangle inequality gives $|(Ap)_i-(Ax)_i|\le3\eps$ for every $i$. Exchanging the roles of the coordinators proves the last assertion.
+\end{proof}
+
+\begin{remark}\label{rem:sparse}
+The proof uses neither incentives nor the value of $\delta$. The states of the two coordinators may be correlated in any way through the public past and through any joint law of the initial states, and the beneficiaries' behavior, on or off the path, plays no role. What is used is that coordinator~1's action at date $T$ depends on the past only through its state and the current signal, and that the two coordinators' current draws are independent given the past. The argument therefore applies when only coordinator~1 is restricted to $m$ states and every other player uses any strategy with independent private randomization. A source of randomness common to the two coordinators but not part of the public signal would violate the second property; a public signal with more values enters through $r$. Correlation generated through the public history, as in Bavly and Neyman (2014), Peretz (2013) and Bavly and Peretz (2019), is allowed.
+\end{remark}
+
+\begin{remark}[Private draws of machines]\label{rem:mixed}
+The count of states in Definition~\ref{def:machine} is essential. Suppose that each coordinator could privately draw one of $K$ machines with $K$ states each before play, and that only $K$ states were counted. Let the $n=K^2$ labels be the cells $(x,y)$ of a $K\times K$ grid. Coordinator~1 draws $x$ uniformly and uses a machine with states $1,\ldots,K$ that plays $(x,c)$ in state $c$ and moves to the second coordinate of coordinator~2's label; coordinator~2 draws $y$ uniformly and uses a machine that plays $(c,y)$ in state $c$ and moves to the first coordinate of coordinator~1's label. Both start in state $1$, and the beneficiaries always participate. From date $1$ on both coordinators play $(x,y)$, so successes are uniformly distributed over all $n$ labels, and only date $0$ can fail. In the half-set game of Section~\ref{sec:finite} with $K=4$ ($n=16$) and $\delta=0.99$, the coordinators' values are $\delta+(1-\delta)/16$ and every beneficiary's value is within $(1-\delta)/2$ of $\frac12$, so the value is within $(1-\delta)\cdot\frac{15}{16}=3/320$ of $v$; Proposition~\ref{prop:finite}(a) requires $16$ states per coordinator at this accuracy. In the sense of Definition~\ref{def:machine} each coordinator uses one machine with $K^2=16$ states and a random initial state, in agreement with the bound. The example only counts states: its profile is not an SPE, since a beneficiary gains by grabbing. Mixed strategies over machines whose individual sizes are counted are the setting of the literature on concealed correlation under bounded complexity (Bavly and Neyman, 2014; Peretz, 2013).
+\end{remark}
+
+\subsection{A matrix that defeats small supports}
+The next lemma is a variant of Klein and Young (2015, Theorem~5.6), and its proof follows their discrepancy argument (Klein and Young, 2015, Lemma~5.4): rows with an excess of ones on a set of columns, and a union bound over all sets of columns. We give the proof in full because we need additive accuracy in the sup norm, entry probability $1/2$ (their theorem takes entry probabilities below $1/2$ and multiplicative accuracy), the accuracy range up to $\eps=1/32$, and explicit constants.
+
+\begin{lemma}[Random matrix]\label{lem:matrix}
+Let $d\ge2^{50}$ and $d^{-1/10}\le\eps\le1/32$, and put $k=\lfloor\ln d/(1024\eps^2)\rfloor$. There is a matrix $A\in\{0,1\}^{d\times d}$ such that, for the uniform vector $x=(1/d,\ldots,1/d)$,
+\begin{enumerate}
+\item[(i)] $\norm{Ax-\frac12\one}\le\eps$, and
+\item[(ii)] for every probability vector $p$ with $|\supp p|\le k$ there is a row $i$ with $(Ap)_i-(Ax)_i\ge4\eps$; in particular $\norm{Ap-Ax}>3\eps$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Write $\lambda=\ln d$, so $\lambda\ge50\ln2>34$. Let the entries of $A$ be independent and equal to $1$ with probability $1/2$.
+
+\emph{Step 1: the size of $k$.} Since $\eps^{-2}\le d^{1/5}$, we have $k\le\lambda d^{1/5}/1024\le d$. Since $\eps\le1/32$, $1024(\eps+\eps^2)\le33<\lambda$, hence $\lambda/(1024\eps^2)\ge1/\eps+1$ and $k\ge1/\eps\ge32$.
+
+\emph{Step 2: one set of columns.} Fix a set $S$ of $k$ columns. Put $h=\lceil k(\frac12+6\eps)\rceil$ and $z=h/k$. By Step 1,
+\[
+ \tfrac12+6\eps\ \le\ z\ <\ \tfrac12+6\eps+\tfrac1k\ \le\ \tfrac12+7\eps\ \le\ \tfrac{23}{32}.
+\]
+Call row $i$ \emph{qualifying} if $\sum_{j\in S}A_{ij}=h$. A row qualifies with probability $q=\binom kh2^{-k}$, and we show
+\begin{equation}\label{eq:q}
+ q\ \ge\ \frac{e^{-196k\eps^2}}{k+1}.
+\end{equation}
+Let $\beta_z(h)=\binom khz^h(1-z)^{k-h}$ be the binomial probability of $h$ successes in $k$ trials with success probability $z$. The ratio $\beta_z(j+1)/\beta_z(j)=(k-j)z/((j+1)(1-z))$ is at least $1$ exactly when $j+1\le(k+1)z=h+z$; as $0<z<1$, the probabilities increase up to $j=h$ and decrease after it, so $h$ is a most likely value and $\beta_z(h)\ge1/(k+1)$. Next,
+\[
+ \frac{2^{-k}}{z^h(1-z)^{k-h}}=\exp\big(-k\,D(z)\big),\qquad D(z)=z\ln(2z)+(1-z)\ln(2(1-z)).
+\]
+Using $\ln t\le t-1$ for both logarithms, $D(z)\le z(2z-1)+(1-z)(1-2z)=(2z-1)^2=4(z-\frac12)^2\le4\cdot49\eps^2=196\eps^2$. Hence $q=\beta_z(h)\,e^{-kD(z)}\ge e^{-196k\eps^2}/(k+1)$, which is~(\ref{eq:q}).
+
+\emph{Step 3: the number of qualifying rows.} Rows are independent, so the number $R_S$ of qualifying rows has the binomial distribution with $d$ trials and mean $\mu=dq$. By~(\ref{eq:q}), $k\eps^2\le\lambda/1024$ and $k+1\le2k\le\lambda d^{1/5}/512$,
+\[
+ \mu\ \ge\ \frac{512\,d\cdot d^{-196/1024}}{\lambda\,d^{1/5}}=\frac{512\,d^{207/256-1/5}}{\lambda}\ \ge\ d^{11/20},
+\]
+where the last step uses $207/256-1/5-11/20=15/256$ and $512\,d^{15/256}=512\,e^{15\lambda/256}\ge30\lambda\ge\lambda$. For the lower tail of $R_S$ we use the exponential moment: since $1+y\le e^y$, $\E2^{-R_S}=(1-q/2)^d\le e^{-\mu/2}$, so Markov's inequality gives $\Prb(R_S<\mu/2)\le2^{\mu/2}\,\E2^{-R_S}\le e^{-\mu(1-\ln2)/2}\le e^{-\mu/8}$, because $(1-\ln2)/2>0.15$.
+
+\emph{Step 4: column averages on the qualifying rows.} Condition on the set $I_S$ of qualifying rows, and suppose $|I_S|\ge\mu/2$. Given $I_S$, the rows in $I_S$ restricted to $S$ are independent and uniformly distributed over the patterns in $\{0,1\}^S$ with exactly $h$ ones. In such a pattern each fixed column $j\in S$ equals $1$ with probability $h/k=z$. Hence, for fixed $j\in S$, the entries $A_{ij}$, $i\in I_S$, are independent with mean $z$, and Hoeffding's inequality (Hoeffding, 1963) gives
+\[
+ \Prb\Big(\frac1{|I_S|}\sum_{i\in I_S}A_{ij}<z-\eps\ \Big|\ I_S\Big)\le e^{-2|I_S|\eps^2}\le e^{-\mu\eps^2}.
+\]
+Since $z-\eps\ge\frac12+5\eps$, the event $B_S$ that $R_S<\mu/2$ or that some column $j\in S$ has average below $\frac12+5\eps$ over $I_S$ has probability at most $e^{-\mu/8}+ke^{-\mu\eps^2}\le(k+1)e^{-\mu\eps^2}$, because $\eps^2\le1/8$. Finally $\mu\eps^2\ge d^{11/20}d^{-1/5}=d^{7/20}$.
+
+\emph{Step 5: all sets of columns.} There are at most $\binom dk\le d^k$ sets $S$, so
+\[
+ \Prb\Big(\bigcup_SB_S\Big)\le d^k(k+1)e^{-d^{7/20}}=\exp\big(k\lambda+\ln(k+1)-d^{7/20}\big).
+\]
+First, $k\lambda\le\lambda^2d^{1/5}/1024\le d^{7/20}/4$, because $\lambda^2/256\le e^{3\lambda/20}=d^{3/20}$: at $\lambda=50\ln2$ the right side is $2^{7.5}>181$ and the left side is below $4.8$, and $e^{3\lambda/20}/\lambda^2$ increases for $\lambda\ge40/3$. Second, $\ln(k+1)\le\ln(2d)\le\lambda+1\le d^{7/20}/4$, since $d^{7/20}\ge2^{17.5}>185{,}000$. Hence the probability is at most $e^{-d^{7/20}/2}<1/4$.
+
+\emph{Step 6: the first requirement and the conclusion.} Each $(Ax)_i$ is the average of $d$ independent entries with mean $1/2$. By Hoeffding's inequality and a union bound over rows, $\Prb(\norm{Ax-\frac12\one}>\eps)\le2de^{-2d\eps^2}\le2de^{-2d^{4/5}}<1/4$. With probability more than $1/2$ neither this event nor any $B_S$ occurs; fix such a matrix $A$. Let $p$ have $|\supp p|\le k$ and choose a set $S\supseteq\supp p$ with $|S|=k$, which is possible since $k\le d$. As $B_S$ does not occur, $I_S$ is nonempty and every column of $S$ averages at least $\frac12+5\eps$ over $I_S$. Therefore
+\[
+ \frac1{|I_S|}\sum_{i\in I_S}(Ap)_i=\sum_{j\in S}p_j\,\frac1{|I_S|}\sum_{i\in I_S}A_{ij}\ \ge\ \tfrac12+5\eps,
+\]
+so some row $i\in I_S$ has $(Ap)_i\ge\frac12+5\eps\ge(Ax)_i+4\eps$ by (i).
+\end{proof}
+
+The proof shows that a random matrix has both properties with probability more than $1/2$; it does not construct a matrix explicitly.
+
+\subsection{Proof of Theorem~\ref{th:main}(a)}
+Let $d=N-2\ge2^{50}$, let $\eps$ and $k$ be as in the theorem, and let $A$ and $x$ be given by Lemma~\ref{lem:matrix}. Then $Ax\ge(\frac12-\eps)\one\ge\frac14\one$, so $(G_A,v^x)\in\C_N$ by Lemma~\ref{lem:game}. Consider any machine profile in which every machine has at most $m$ states and $\norm{V-v^x}\le\eps$, whether or not it is an SPE, for any $\delta$. By Lemma~\ref{lem:sparse} there is a probability vector $p$ with $|\supp p|\le mr$ and $\norm{Ap-Ax}\le3\eps$. By Lemma~\ref{lem:matrix}(ii), $|\supp p|\ge k+1$. Hence $mr\ge k+1$, and also $m\ge1$. Therefore $m^*(G_A,v^x;\eps,r,\delta)\ge\max\{1,\lceil(k+1)/r\rceil\}$, and the same bound holds for $M(N,\eps,r,\delta)$. \hfill$\square$
+
+\section{The upper bound: schedules and enforcement}\label{sec:upper}
+\begin{lemma}[Values along a cycle]\label{lem:cycle}
+Let $L\ge1$, let $g_0,\ldots,g_{L-1}\in[0,1]^N$, extend the indices periodically ($g_{t+L}=g_t$), and let $\bar u=\frac1L\sum_tg_t$. For $0<\delta<1$ put $W_t=(1-\delta)\sum_{s\ge0}\delta^sg_{t+s}$. Then
+\begin{gather*}
+ W_t=\sum_{j=0}^{L-1}w_jg_{t+j},\quad w_j=\frac{\delta^j}{\sum_{\ell=0}^{L-1}\delta^\ell},\qquad
+ W_t=(1-\delta)g_t+\delta W_{t+1},\\
+ \norm{W_t-\bar u}\le1-\delta^{L-1}\le(L-1)(1-\delta).
+\end{gather*}
+\end{lemma}
+\begin{proof}
+Grouping the terms of the series by $s\bmod L$ gives $W_t=\sum_{j<L}(1-\delta)\delta^j(1-\delta^L)^{-1}g_{t+j}$, which is the first formula since $(1-\delta^L)/(1-\delta)=\sum_{\ell<L}\delta^\ell$. The recursion follows from the definition. Each weight satisfies $w_j\ge\delta^{L-1}/L$, because $\delta^j\ge\delta^{L-1}$ and $\sum_\ell\delta^\ell\le L$. Hence $w=\delta^{L-1}e+(1-\delta^{L-1})\rho$, where $e$ is the uniform vector on $\{0,\ldots,L-1\}$ and $\rho$ is a probability vector (if $\delta^{L-1}<1$; otherwise $L=1$ and there is nothing to prove). Then $W_t-\bar u=(1-\delta^{L-1})(\sum_j\rho_jg_{t+j}-\bar u)$, and each coordinate of the bracket lies in $[-1,1]$. Finally $1-\delta^{L-1}=(1-\delta)\sum_{\ell<L-1}\delta^\ell\le(L-1)(1-\delta)$.
+\end{proof}
+
+\begin{lemma}[One-shot deviations]\label{lem:oneshot}
+Let each player use a public and pure strategy. Suppose that at no pair $(h^t,\omega_t)$ can any player raise her continuation payoff by changing her action at that pair only and following her strategy afterwards. Then the profile is an SPE, also against deviations to arbitrary strategies.
+\end{lemma}
+\begin{proof}
+Fix a player $i$ and a history. Against public and pure strategies of the others, a strategy of player $i$ that uses private randomization yields an average of the payoffs of pure strategies, so it suffices to rule out profitable pure deviations; a pure strategy of player $i$ is a function of the public record, which contains her own past actions. Suppose a pure strategy $s'$ yields a gain $g>0$ after some history. Choose $T$ with $\delta^T<g/2$ and let $s''$ follow $s'$ during the next $T$ dates and the original strategy afterwards. Continuation payoffs lie in $[0,1]$ and the normalized weight of dates from $T$ on is $\delta^T$, so $s''$ still gains more than $g/2$. Now $s''$ departs from the original strategy only at finitely many dates. At each history of the last of these dates, replacing the action of $s''$ by the prescribed one does not lower the continuation payoff, by the hypothesis, because both continue with the original strategy. Repeating this backward over the $T$ dates yields the original strategy with a payoff at least that of $s''$, which contradicts the gain. A gain after $h^t$ before the signal is drawn implies a gain after some $(h^t,\omega_t)$, so both kinds of histories in Definition~\ref{def:spe} are covered.
+\end{proof}
+
+The upper bound combines standard ingredients: a schedule of pure profiles obtained by sampling (Alth\"ofer, 1994; Lipton and Young, 1994), indexed here by phase and signal, and reversion to a stage Nash equilibrium after a deviation (Friedman, 1971). What is new is the count of states and the role of $r$.
+
+\begin{proposition}[Upper bound]\label{prop:upper}
+Let $N\ge2$, $(G,v)\in\C_N$ with stage Nash equilibrium $a^0$, $0<\eps\le1/32$, $r\ge1$ and $L=\lceil2\ln(4N)/(r\eps^2)\rceil$. If $1-\delta\le\eps/(2L)$, there is a profile of deterministic machines with $L+1$ states each that is an SPE and satisfies $\norm{V-v}\le\eps$. The continuation value at the start of every phase of the schedule is also within $\eps$ of $v$.
+\end{proposition}
+\begin{proof}
+\emph{Step 1: a schedule.} Since $v$ lies in the convex hull of $u(A)$, there is a probability distribution $\Lambda$ on $A$ with $\sum_a\Lambda(a)u(a)=v$. Draw $Lr$ independent profiles $a^{t,\omega}$, $0\le t<L$, $\omega\in\Omega_r$, from $\Lambda$, and let $\bar u$ be the average of their payoff vectors. For each player $i$, Hoeffding's inequality gives $\Prb(|\bar u_i-v_i|>\eps/2)\le2\exp(-2Lr(\eps/2)^2)=2\exp(-Lr\eps^2/2)$. By the choice of $L$, $Lr\eps^2/2\ge\ln(4N)$, so a union bound over the $N$ players gives a probability of at most $1/2$ that $\norm{\bar u-v}>\eps/2$. Fix a table $(a^{t,\omega})$ with $\norm{\bar u-v}\le\eps/2$. The random draw is only a proof that such a table exists; play uses only the public signal.
+
+\emph{Step 2: the machines.} Every player has the states $0,1,\ldots,L-1$ and $P$, with initial state $0$. In state $t$ after signal $\omega$, player $i$ plays $a_i^{t,\omega}$; in state $P$ she plays $a_i^0$. From state $t$ with signal $\omega$, if the observed profile equals $a^{t,\omega}$ the next state is $t+1\bmod L$, and otherwise it is $P$; state $P$ is absorbing. All players apply the same rule to the same public information, so after every public history all players are in the same state, and each machine has $L+1$ states. The update uses the current signal: without it, if two entries $a^{t,\omega}$ and $a^{t,\omega'}$ of the same phase differ only in one player's action, a deviation by that player from one to the other could go undetected.
+
+\emph{Step 3: values.} Let $g_t=\frac1r\sum_\omega u(a^{t,\omega})$ be the expected payoff vector in phase $t$, so that $\bar u=\frac1L\sum_tg_t$. Without deviations, the continuation value at the start of phase $t$, before the signal, is $W_t$ of Lemma~\ref{lem:cycle}. Hence $\norm{W_t-\bar u}\le(L-1)(1-\delta)\le\eps/2$ and $\norm{W_t-v}\le\eps$ for every $t$; in particular $V=W_0$ is within $\eps$ of $v$.
+
+\emph{Step 4: incentives.} By Lemma~\ref{lem:oneshot} it suffices to check one-shot deviations. In state $P$ the prescribed profile $a^0$ is a stage Nash equilibrium and the continuation does not depend on the current action, so no one-shot deviation gains. In state $t$ after signal $\omega$, following the machine gives player $i$
+\[
+ (1-\delta)u_i(a^{t,\omega})+\delta W_{t+1,i}\ \ge\ \delta W_{t+1,i},
+\]
+while any other action gives at most $(1-\delta)\cdot1+\delta u_i(a^0)$, because the play then moves to $P$. The difference is at least $\delta(W_{t+1,i}-u_i(a^0))-(1-\delta)\ge\delta(\frac14-\eps)-(1-\delta)$, using $W_{t+1,i}\ge v_i-\eps\ge u_i(a^0)+\frac14-\eps$. Since $\eps\le1/32$ and $1-\delta\le\eps/(2L)\le1/64$, this is at least $\frac{63}{64}\cdot\frac7{32}-\frac1{64}=\frac{409}{2048}>0$. Hence the profile is an SPE.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}(b)]
+Proposition~\ref{prop:upper} applies to every $(G,v)\in\C_N$ and gives $m^*(G,v;\eps,r,\delta)\le L+1$.
+\end{proof}
+
+\begin{remark}[The public signal]\label{rem:signal}
+A public signal chooses among $r$ entries of the schedule in each state. If $r\ge2\ln(4N)/\eps^2$, then $L=1$, and by Proposition~\ref{prop:upper} two states per player (one cooperative state and the punishment state) suffice whenever $\eps\le1/32$ and $1-\delta\le\eps/2$. Without a public signal ($r=1$) the worst-case requirement grows like $\ln N/\eps^2$ on the range of Theorem~\ref{th:main}, even though private randomization is free.
+\end{remark}
+
+\section{A finite example with explicit constants}\label{sec:finite}
+Let $n\ge4$ be even. Let $A_n$ have one row for each subset $S\subseteq[n]$ with $|S|=n/2$ and entries $A_{Sj}=1$ if $j\in S$ and $0$ otherwise. Then $G_{A_n}$ has $d=\binom n{n/2}$ beneficiaries and $N=2+\binom n{n/2}$ players. For the uniform vector $x$, $(A_nx)_S=1/2$ for every $S$, so the target is $v=(1,1,\frac12,\ldots,\frac12)$, and $(G_{A_n},v)\in\C_N$ by Lemma~\ref{lem:game}. Write $V_S$ for the value of beneficiary $S$.
+
+\begin{proposition}[A family with explicit constants]\label{prop:finite}
+Let $n\ge4$ be even, $r=1$ and $0<\eps<1/4$.
+\begin{enumerate}
+\item[(a)] For every $\delta$ and every machine profile, equilibrium or not, with $\norm{V-v}\le\eps$, each coordinator's machine has at least $\lceil n(1-\eps)/(1+4\eps)\rceil$ states.
+\item[(b)] Put $H=\delta^{n/2}$. If
+\[
+ \frac{1-H}{2(1+H)}\le\eps\qquad\text{and}\qquad\frac H{1+H}\ge1-\delta,
+\]
+there is an SPE of deterministic machines in which each coordinator has $n$ states and each beneficiary two, with $\norm{V-v}\le\eps$. For this profile both conditions are also necessary, and neither implies the other. Both hold for all $\delta$ close enough to $1$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) \emph{Step 1: notation.} Fix coordinator $1$ with $m$ states and use $T$, $F$, $\alpha$, $\ell_T$ and $E$ from the proof of Lemma~\ref{lem:sparse}. Let $K$ be the set of labels $\alpha(q,1)$ over all states $q$, and $\kappa=|K|\le m$. Let $q_j$ be the probability that the outcome at date $T$ is a success with label $j$, write $q(B)=\sum_{j\in B}q_j$, and put $f=\Prb(F)\le\eps$ and $b=q([n]\setminus K)$. A success with a label outside $K$ is a match away from $\ell_T\in K$, so $b\le\Prb(E)\le\eps$ by Step~3 of that proof.
+
+\emph{Step 2: the value of a beneficiary.} Beneficiary $S$ receives $1$ at a success with a label in $S$ and when she is the only grabber, and $0$ otherwise. Hence $V_S=q(S)+g_S$, where $g_S$ is the probability that $S$ is the only grabber at date $T$. These events are disjoint for different $S$ and contained in $F$, so $\sum_Sg_S\le f\le\eps$. Also $V_S\ge\frac12-\eps$ for every $S$.
+
+\emph{Step 3: $\kappa<n/2$ is impossible.} Suppose $\kappa<n/2$ and put $s=n-\kappa\ge n/2+1$. Average $V_S$ over the $\binom s{n/2}$ half-sets $S\subseteq[n]\setminus K$. Each label outside $K$ lies in a fraction $(n/2)/s$ of them, so the average of $q(S)$ is $(n/(2s))\,b$. The average of $g_S$ is at most $\eps/\binom s{n/2}\le\eps/s$, since $1\le n/2\le s-1$ gives $\binom s{n/2}\ge s$. Hence the average of $V_S$ is at most $(n/(2s))\eps+\eps/s=\eps(n/2+1)/s\le\eps$, because $s\ge n/2+1$. But every $V_S\ge\frac12-\eps>\eps$, because $\eps<1/4$, a contradiction.
+
+\emph{Step 4: the bound when $\kappa\ge n/2$.} Let $S$ consist of all labels outside $K$ and the $\kappa-n/2$ labels of $K$ with the smallest values of $q_j$ (ties broken arbitrarily); then $|S|=n/2$. The smallest $\kappa-n/2$ of the $\kappa$ numbers $q_j$, $j\in K$, sum to at most the fraction $(\kappa-n/2)/\kappa$ of their total $q(K)\le1-b$. Hence
+\[
+ q(S)\le b+\Big(1-\frac n{2\kappa}\Big)(1-b)=1-\frac n{2\kappa}(1-b)\le1-\frac{n(1-\eps)}{2\kappa}.
+\]
+By Step~2, $q(S)=V_S-g_S\ge\frac12-2\eps$. Combining, $n(1-\eps)/(2\kappa)\le\frac12+2\eps$, that is, $\kappa\ge n(1-\eps)/(1+4\eps)$. Since $m\ge\kappa$ and $m$ is an integer, the bound follows. The same argument applies to coordinator $2$.
+
+(b) \emph{Step 1: the machines.} Number the labels $0,\ldots,n-1$. Each coordinator has the states $0,\ldots,n-1$, starts in state $0$, chooses label $t$ in state $t$ and moves to state $t+1\bmod n$ whatever is observed. Each beneficiary has the states $C$ and $P$, starts in $C$, participates in $C$ and grabs in $P$, and moves to $P$ (and stays there) after any profile in which some beneficiary grabs. The coordinators' state is the date modulo $n$, and the beneficiaries are all in $C$ (no grab so far) or all in $P$.
+
+\emph{Step 2: values.} On the path the outcome at date $t$ is a success with label $t\bmod n$. Coordinators receive $1$ in every period. By Lemma~\ref{lem:cycle}, the value of beneficiary $S$ at the start of phase $t$ is $W_S(t)=\sum_{j<n}w_j\one\{t+j\bmod n\in S\}$, with weights $w_j$ decreasing in $j$. For fixed $t$ a sum of $n/2$ of the weights is smallest for the last $n/2$ of them, so
+\[
+ W_S(t)\ \ge\ \sum_{j=n/2}^{n-1}w_j=\frac{\delta^{n/2}(1-\delta^{n/2})}{1-\delta^n}=\frac H{1+H},
+\]
+and, applying this to the complement of $S$, $W_S(t)\le1/(1+H)$. Both bounds are attained at every $t$. Hence $|W_S(t)-\frac12|\le\frac1{1+H}-\frac12=\frac{1-H}{2(1+H)}\le\eps$ and $\norm{V-v}\le\eps$.
+
+\emph{Step 3: incentives.} By Lemma~\ref{lem:oneshot} it suffices to check one-shot deviations at every pair of a phase and a beneficiaries' state. If the beneficiaries are in $P$, at least two of them grab ($d\ge6$), so every payoff is $0$ in every later period whatever anyone does, and no deviation gains. If they are in $C$ at phase $t$: a coordinator who changes her label receives $0$ instead of $1$ now, and nothing changes afterwards, because the coordinators advance whatever is observed and the beneficiaries do not react to labels; so she loses $1-\delta$. A beneficiary who grabs is the only grabber and receives $1$ once and $0$ forever after, a value of $1-\delta$, while following the machine gives $W_S(t)\ge H/(1+H)\ge1-\delta$. Hence the profile is an SPE.
+
+\emph{Step 4: necessity and the limit.} At date $0$ the largest error is attained, so $\norm{V-v}=(1-H)/(2(1+H))$ and the first condition is necessary. The beneficiary $S=\{n/2,\ldots,n-1\}$ has $W_S(0)=H/(1+H)$, and grabbing at date $0$ gives $1-\delta$, so the second condition is necessary for subgame perfection. For $n=4$, $\eps=1/5$ and $\delta=0.66$ the first condition holds and the second fails; for $n=4$, $\eps=1/100$ and $\delta=0.9$ the second holds and the first fails. As $\delta\to1$, $H\to1$, so $(1-H)/(2(1+H))\to0$ and $H/(1+H)\to\frac12>0=\lim(1-\delta)$, and both conditions hold for $\delta$ close to $1$.
+\end{proof}
+
+With a public signal of $r$ values, the same argument, applied to the at most $mr$ labels $\alpha(q,\omega)$, gives $mr\ge\lceil n(1-\eps)/(1+4\eps)\rceil$. Part~(a) is an explicit lower bound for sparse approximation of a particular matrix; compare the Sylvester--Hadamard construction of Mirrokni, Paes Leme, Vladu and Wong (2017, Theorem~5.3), which uses a different matrix and norm.
+
+\paragraph{A numerical instance.} Take $n=10$, so $N=2+\binom{10}5=254$, and $\eps=0.015$. Part (a) gives $n(1-\eps)/(1+4\eps)=985/106\approx9.2925$, so each coordinator needs at least $10$ states for every discount factor. At $\delta=0.99$ the cycle of part (b) has error $(1-H)/(2(1+H))\approx0.0125603<0.015$, and every beneficiary's continuation value is at least $H/(1+H)\approx0.487440$, which exceeds $1-\delta=0.01$, so both conditions of part (b) hold. Hence, for this game, target and accuracy at $\delta=0.99$ and $r=1$, the least per-player state cap is exactly $10$: each coordinator needs at least ten states, and the profile of part (b) uses ten states for each coordinator and two for each beneficiary. Table~\ref{tab:cycle} gives the exact values of the cycle for several sizes; the cycle with $12$ labels at $\delta=0.99$ has error about $0.015071$, above $0.015$, although its incentives hold.
+
+\begin{table}[t]
+\centering\small
+\caption{The cyclic equilibrium of Proposition~\ref{prop:finite}(b): smallest continuation value of a beneficiary and largest error $\max_{S,t}|W_S(t)-\frac12|$, computed in exact rational arithmetic and rounded to six decimals. ``Phase checks'' counts the pairs (beneficiary, phase) for which the recursion of Lemma~\ref{lem:cycle} and the incentive inequality $W_S(t)\ge1-\delta$ were verified.}\label{tab:cycle}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Labels $n$ & Beneficiaries & $\delta$ & Smallest value & Largest error & Phase checks\\
+\midrule
+4 & 6 & 0.990 & 0.494975 & 0.005025 & 24\\
+4 & 6 & 0.999 & 0.499500 & 0.000500 & 24\\
+6 & 20 & 0.990 & 0.492463 & 0.007537 & 120\\
+6 & 20 & 0.999 & 0.499250 & 0.000750 & 120\\
+8 & 70 & 0.990 & 0.489951 & 0.010049 & 560\\
+8 & 70 & 0.999 & 0.499000 & 0.001000 & 560\\
+10 & 252 & 0.990 & 0.487440 & 0.012560 & 2,520\\
+10 & 252 & 0.999 & 0.498749 & 0.001251 & 2,520\\
+12 & 924 & 0.990 & 0.484929 & 0.015071 & 11,088\\
+12 & 924 & 0.999 & 0.498499 & 0.001501 & 11,088\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Binary actions}\label{sec:binary}
+Let $n=2^b$ with $b\ge2$. The game $G^{\mathrm{bin}}_n$ replaces the two coordinators of $G_{A_n}$ by $b$ pairs of \emph{bit players}, numbered $0,\ldots,b-1$, each with the actions $0$ and $1$; the beneficiaries are those of Section~\ref{sec:finite}. If all beneficiaries participate and the two members of every pair $\ell$ choose the same bit $\beta_\ell$, the outcome is a \emph{success with label} $j=\sum_\ell\beta_\ell2^\ell\in\{0,\ldots,n-1\}$: every bit player receives $1$ and beneficiary $S$ receives $1$ if $j\in S$ and $0$ otherwise. If all beneficiaries participate and some pair disagrees, everyone receives $0$. The payoffs after grabs are those of $G_A$, with bit players treated like coordinators. The target is $v=(1,\ldots,1,\frac12,\ldots,\frac12)$; with $a^0$ given by all bits $0$ and all beneficiaries grabbing, the pair belongs to $\C_N$ with $N=2b+\binom n{n/2}$, by the argument of Lemma~\ref{lem:game}.
+
+\begin{proposition}[Two states with binary actions]\label{prop:binary}
+Let $n=2^b$, $b\ge2$, $r=1$ and $\eps>0$, and let $\delta$ satisfy the two conditions of Proposition~\ref{prop:finite}(b). There is an SPE of deterministic machines in $G^{\mathrm{bin}}_n$ in which every player has two states, and $\norm{V-v}\le\eps$.
+\end{proposition}
+\begin{proof}
+\emph{Step 1: the machines.} A bit player has the states $0$ and $1$ (her current bit), starts in state $0$ and plays her state. After any observed profile, let $\tilde j=\sum_\ell\tilde\beta_\ell2^\ell$, where $\tilde\beta_\ell$ is the bit chosen by the first member of pair $\ell$; a bit player of pair $\ell$ moves to bit $\ell$ of $\tilde j+1\bmod n$. Bit players ignore grabs. A beneficiary has the states $C$ and $P$, as in the proof of Proposition~\ref{prop:finite}(b): she participates in $C$, grabs in $P$, and moves to $P$ for good after any profile in which some beneficiary grabs. Each update uses only the player's own state and the observed profile.
+
+\emph{Step 2: synchronization.} All bit players compute the same $\tilde j$ from the same profile. Hence after every public history the two members of each pair $\ell$ hold bit $\ell$ of a common label $j$; call this phase $j$. Initially $j=0$. On the path $\tilde j=j$, so the labels are $0,1,\ldots,n-1$ in a cycle, the path of Proposition~\ref{prop:finite}(b). The beneficiaries are all in $C$ or all in $P$.
+
+\emph{Step 3: values and incentives.} In phase $j$ with the beneficiaries in $C$ the values are those of Proposition~\ref{prop:finite}(b) at phase $j$, so $\norm{V-v}\le\eps$. By Lemma~\ref{lem:oneshot} it suffices to check one-shot deviations. A bit player who changes her bit makes her pair disagree: the outcome is a failure and she receives $0$ instead of $1$ now. Afterwards the bit players move to phase $\tilde j+1$, which differs from $j+1$ if she is a first member, and play continues as the cycle from that phase, in which every bit player receives $1$ in every period; so she loses $1-\delta$. A beneficiary who grabs receives $1-\delta\le H/(1+H)$, while following the machine gives $W_S(j)\ge H/(1+H)$; this bound holds at every phase, whichever phase play is in. If the beneficiaries are in $P$, every payoff is $0$ in every later period whatever anyone does. Hence the profile is an SPE. If both members of a pair change their bit at the same date, which is not a unilateral deviation, the outcome is a success with another label $j'$ and play continues as the cycle from phase $j'+1$.
+\end{proof}
+
+The same machines work for any matrix $A\in[0,1]^{d\times n}$ with $n=2^b$ columns and target $Ax$ with $x$ uniform and $\kappa_A=\min_i(Ax)_i>0$: by Lemma~\ref{lem:cycle} the error is at most $(n-1)(1-\delta)$, and the beneficiaries' incentives hold when $\kappa_A-(n-1)(1-\delta)\ge1-\delta$. In particular they apply to the matrices of Lemma~\ref{lem:matrix} when $d$ is a power of two. Splitting the control of the label among players with two actions changes who controls the label, and Lemma~\ref{lem:sparse} has no counterpart for this game: no single player's modal action determines the label. The number of states stays at two, while the required patience grows with $n$. Whether there are games with binary actions in the class $\C_N$ whose worst-case state requirement grows with $N$ is not settled here.
+
+\begin{remark}[Recall and states]\label{rem:recall}
+In the cycles of Sections~\ref{sec:finite} and~\ref{sec:binary}, a record of the previous action profile already determines the next label: the players can move from the last label to the next one. A bound on recall and a bound on the number of states therefore answer different questions, because one remembered profile of a game with many actions can carry many states; this is the observation behind the one-period recall folk theorem of Barlo, Carmona and Sabourian (2009).
+\end{remark}
+
+\section{How much does enforcement add?}\label{sec:enforce}
+Suppose the target is close to the average payoff of a short deterministic cycle of pure profiles. Players can then follow the cycle in a common phase and compare the observed profile with the scheduled one. The following proposition records the standard trigger construction with a cycle (Friedman, 1971; the same automaton appears in the proof of Mailath and Olszewski, 2011) for its count of states: the common punishment in the definition of $\C_N$ bounds the extra number of states needed for incentives by one. The conclusion uses that the number of states is a cap; under lexicographic costs of states (Rubinstein, 1986; Abreu and Rubinstein, 1988) an unused punishment state is not free, and it does not carry over.
+
+\begin{proposition}[A short pure cycle]\label{prop:cycle}
+Let $(G,v)\in\C_N$ with stage Nash equilibrium $a^0$. Let $a^1,\ldots,a^K$ be pure profiles whose average payoff vector $w=\frac1K\sum_ku(a^k)$ satisfies $\norm{w-v}\le\eta<1/4$, and put $\gamma=1/4-\eta$. If
+\[
+ (K-1)(1-\delta)\le\gamma/2\qquad\text{and}\qquad1-\delta\le\delta\gamma/2,
+\]
+then a profile of deterministic machines with $K+1$ states each, which plays the cycle $a^1,\ldots,a^K$ repeatedly, is an SPE, and its value satisfies $\norm{V-v}\le\eta+(K-1)(1-\delta)$.
+\end{proposition}
+\begin{proof}
+Use the machines of Step~2 of the proof of Proposition~\ref{prop:upper} with $r=1$, $L=K$ and the schedule $a^1,\ldots,a^K$, starting in the phase of $a^1$. By Lemma~\ref{lem:cycle}, the continuation value $W_t$ at the start of every phase satisfies $\norm{W_t-w}\le(K-1)(1-\delta)\le\gamma/2$; hence $W_{t,i}\ge v_i-\eta-\gamma/2\ge u_i(a^0)+\frac14-\eta-\frac\gamma2=u_i(a^0)+\frac\gamma2$ for every player $i$. A one-shot deviation in a cooperative state gains at most $(1-\delta)$ in the current period and loses at least $\delta(W_{t+1,i}-u_i(a^0))\ge\delta\gamma/2\ge1-\delta$ afterwards, as in Step~4 of that proof; in the punishment state $a^0$ is a stage Nash equilibrium. Lemma~\ref{lem:oneshot} gives subgame perfection. The value bound follows from $\norm{W_0-w}\le(K-1)(1-\delta)$ and $\norm{w-v}\le\eta$.
+\end{proof}
+
+\begin{corollary}[One pure profile]\label{cor:one}
+If $v=u(a^1)$ for a pure profile $a^1$ and $(G,v)\in\C_N$, then for every $\delta\ge4/5$ there is an SPE of deterministic machines with two states each and $V=v$.
+\end{corollary}
+\begin{proof}
+Play $a^1$ in the cooperative state and $a^0$ forever after any deviation. A one-shot deviation gains at most $1-\delta$ now and loses $\delta(v_i-u_i(a^0))\ge\delta/4$ afterwards, and $1-\delta\le\delta/4$ when $\delta\ge4/5$. Lemma~\ref{lem:oneshot} applies.
+\end{proof}
+
+Proposition~\ref{prop:cycle} concerns the length of a common schedule. A profile of small private machines need not generate a short common cycle: the two-state machines of Proposition~\ref{prop:binary} jointly follow a cycle of length $n$. The lower bound of Theorem~\ref{th:main} identifies a cost of coordinating a varied set of actions, and holds without incentives. Whether incentives alone can force an unbounded number of states, for targets that machines with a bounded number of states can approximate when incentives are ignored, is not settled here.
+
+\section{Programs and saved outputs}\label{sec:programs}
+Four programs in the folder \texttt{code} of the repository check the finite statements in exact arithmetic. They use only the Python standard library, contain no random numbers and no tolerances, and stop if a check fails; the illustrative values of $k$ and $L$ in \texttt{constants.py} are computed in floating point.
+
+\emph{The cyclic equilibrium.} The program \texttt{cycle\_example.py} computes, in exact rational arithmetic, the continuation value of every beneficiary at every phase of the cycle of Proposition~\ref{prop:finite}(b), for $n=4,6,8,10,12$ and $\delta=0.99$ and $0.999$. It checks the recursion of Lemma~\ref{lem:cycle}, the incentive inequality $W_S(t)\ge1-\delta$ and the closed forms $H/(1+H)$ and $1/(1+H)$ for the smallest and largest values, in $28{,}624$ pairs of beneficiary and phase, and writes Table~\ref{tab:cycle}. For $n=10$, $\eps=0.015$ and $\delta=0.99$ it checks that the lower bound of Proposition~\ref{prop:finite}(a) is $10$ and that the error $490099501/39019800998\approx0.0125603$ is below $\eps$.
+
+\emph{Subgame perfection.} The program \texttt{spe\_checks.py} tests the machine profiles of Propositions~\ref{prop:finite}(b) and~\ref{prop:binary} directly. It computes every joint state that some public history reaches, including histories with deviations by any number of players, solves the value equations exactly, and checks every one-shot deviation of every player at every such state; by Lemma~\ref{lem:oneshot} this decides subgame perfection. For Proposition~\ref{prop:finite}(b) it covers $n=4,6,8,10,12$ at $\delta=0.99$ and $n=4,6$ at $\delta=0.9$, including the game with $254$ players; for Proposition~\ref{prop:binary} it covers $b=2,3$ at $\delta=0.99$ and $0.9$. No deviation gains, the coordinators use $n$ states and all other players two, and the initial error equals $(1-H)/(2(1+H))$. At $\delta=1/2$ the same test finds profitable deviations.
+
+\emph{Modal labels, bit machines and private draws.} The program \texttt{finite\_checks.py} checks the two inequalities of Lemma~\ref{lem:modal} for all pairs of output laws on four labels with probabilities in multiples of $1/6$ and every modal label, ties included ($8{,}736$ inequalities). It runs the machines of Proposition~\ref{prop:binary} for $b=2,\ldots,10$ and checks the path, the effect of every change of one bit and of both bits of a pair and of every grab, at every phase, and that every player uses two states ($57{,}349$ checks). It also computes the example of Remark~\ref{rem:mixed} exactly: error $3/320$, against $16$ states required by Proposition~\ref{prop:finite}(a).
+
+\emph{Constants.} The program \texttt{constants.py} recomputes the arithmetic in Lemma~\ref{lem:matrix} and Theorem~\ref{th:main} at the threshold $d=2^{50}$: the bound $1024(\eps+\eps^2)\le33<50\ln2$, the exponents $207/256$ and $15/256$, the comparisons $2^{7.5}>181$ and $2^{17.5}>185{,}000$ in Step~5, and the constants $1/1026$ and $2.08$. For illustration it evaluates $k$ and $L$: at $N=2^{50}+2$, $\eps=1/32$ and $r=1$, $k=34$ and $L=73{,}818$, so the two bounds of Theorem~\ref{th:main}(a) and (b) are $35$ and $73{,}819$.
+
+These programs check examples and arithmetic. The lower bound of Theorem~\ref{th:main} for general $N$ rests on Lemmas~\ref{lem:sparse} and~\ref{lem:matrix}, whose proofs are analytic, and the existence of the matrix in Lemma~\ref{lem:matrix} is shown by a probabilistic argument, not by computation.
+
+\section{Limits}\label{sec:limits}
+\emph{What is measured.} The complexity measure is the number of states of a machine. Computing time and the size of the output and transition tables are not measured.
+
+\emph{The class.} The results concern the worst case over the class $\C_N$, which requires a pure stage Nash equilibrium that gives every player at least $1/4$ less than the target. This is a stronger requirement than individual rationality. In a given game the requirement can be much smaller.
+
+\emph{Growing action sets.} The lower bound uses games in which the two coordinators have $d=N-2$ actions each. With at most $n$ actions per player, every lottery over labels has at most $n$ labels, so the argument of Lemma~\ref{lem:sparse} can force at most $mr\ge n$. When the control of the labels is split among players with two actions, two states suffice in the corresponding game (Proposition~\ref{prop:binary}); the worst case over games with binary actions is not determined.
+
+\emph{Range of accuracies and size.} Theorem~\ref{th:main} is proved for $d^{-1/10}\le\eps\le1/32$, which requires $N\ge2^{50}+2$. The range of $\eps$ is a sufficient condition from the proof and may be conservative, and the theorem says nothing about games with fewer players. The constants $1/1026$ and $2.08$ in part (c) differ by a large factor. The paper gives no lower bound for a fixed game as $\eps$ tends to zero.
+
+\emph{Patience.} The upper bound requires $1-\delta\le\eps/(2L)$, so the required patience grows with the number of states. The lower bound holds for every $\delta$.
+
+\emph{One machine per player.} Each player uses one machine and all its states are counted. If a player could privately draw one of several machines before play and only the size of each were counted, the lower bound of Proposition~\ref{prop:finite}(a) would fail, as the example of Remark~\ref{rem:mixed} shows.
+
+\emph{The model.} Monitoring is perfect, the public signal is uniform on $r$ values and independent over time, and the players' current private draws are independent given the past. A common random seed that is not public, or imperfect monitoring, is outside the model. For randomizing machines the definition of an SPE leaves the strategy open at histories that the player's own machine reaches with probability zero; the results do not depend on this choice.
+
+\emph{Cap, not cost.} The number of states is a cap. Under costs of states, as in Rubinstein (1986) and Abreu and Rubinstein (1988), the conclusions of Section~\ref{sec:enforce} need not hold.
+
+\emph{Coordination and enforcement.} The lower bound is a constraint on coordination: it holds for every machine profile, equilibrium or not. The paper does not establish a lower bound on the number of states caused by incentives alone (Section~\ref{sec:enforce}).
+
+\emph{Programs.} The programs check the finite example, the subgame perfection of the machines of Propositions~\ref{prop:finite}(b) and~\ref{prop:binary} for small sizes, the bit machines, the example of Remark~\ref{rem:mixed}, one inequality on a grid and the arithmetic of the constants; they do not check the general lower bound.
+
+\section{Conclusion}
+In repeated games with a common punishment, the number of states each player needs to approximate a target is governed by coordination: two players who must agree on one of many actions reveal, through their most likely actions, a lottery with few actions that approximates the target. A random payoff matrix shows that such lotteries need of order $\ln N/\eps^2$ actions, and a public signal with $r$ values divides this number by $r$. A schedule built from a sampled table, enforced by permanent punishment, matches this order with exact incentives. These conclusions assume that each player uses one machine whose states are all counted. Two questions remain: whether games with binary actions can force a growing number of states, and whether incentives alone can force an unbounded number of states for targets that a bounded number of states can approximate.
+
+\section{How this work was carried out}\label{sec:ai}
+
+{\sloppy The modeling work in this paper was carried out by the author with the use of two AI systems, Astra~6.3 (OpenAI) and Claude Fable~5.2 (Anthropic), under the author's direction and step-by-step guidance. The author chose the problem, directed the work at each stage, decided which results to pursue and set the standards of verification. Under that direction the AI systems were used to derive and check the proofs, to write the programs, to run the computations and to draft the text. The author has read the statements of the results and followed the overall structure of the proofs, but has not checked every argument line by line. The line-by-line verification was delegated to a second AI system, Claude Fable 5.2, which checked the arguments separately and corrected them where needed. The author is responsible for the content and for any errors. The results have not yet been peer reviewed.\par}
+
+\textbf{Status of the claims:} \emph{Proved in the text:} Theorem~\ref{th:main}, Lemmas~\ref{lem:game}--\ref{lem:oneshot}, Propositions~\ref{prop:upper}--\ref{prop:cycle}, Corollary~\ref{cor:one}, Remarks~\ref{rem:mixed} and~\ref{rem:signal} and the remarks after Propositions~\ref{prop:finite} and~\ref{prop:binary}. \emph{Proved and checked by exact computation:} the numerical instance of Section~\ref{sec:finite} and Table~\ref{tab:cycle}, the subgame perfection of the machine profiles of Propositions~\ref{prop:finite}(b) and~\ref{prop:binary} for the sizes listed in Section~\ref{sec:programs}, the inequalities of Lemma~\ref{lem:modal} on a grid, the behavior of the machines of Proposition~\ref{prop:binary} for $b=2,\ldots,10$, the example of Remark~\ref{rem:mixed}, and the arithmetic of the constants. \emph{Taken from the literature:} Hoeffding's inequality, Kuhn's theorem and the one-shot deviation principle (Lemma~\ref{lem:oneshot}, proved for completeness). \emph{Known constructions, recorded for the count of states:} the sampling step of Proposition~\ref{prop:upper} (Alth\"ofer, 1994; Lipton and Young, 1994), reversion to a stage Nash equilibrium (Friedman, 1971) and the cycle with reversion of Proposition~\ref{prop:cycle}. \emph{Variant of a known result:} Lemma~\ref{lem:matrix}, a variant of Klein and Young (2015, Theorem~5.6) proved by their discrepancy argument.
+
+\textbf{Limits:} They are listed in Section~\ref{sec:limits}. In short: the measure is the number of states, not computing time; the class requires a common pure punishment with margin $1/4$; the lower bound assumes one machine per player with all its states counted, and uses growing action sets, very many players and a range of accuracies; with binary actions the worst case is open; no lower bound caused by incentives alone is established.
+
+{\sloppy\textbf{Programs and saved outputs:} The programs and their saved outputs are at \url{https://github.com/tatashbar/state-complexity-folk-theorem}. Section~\ref{sec:programs} describes them, and the file \texttt{code/README.md} gives the command and the run time of each.\par}
+
+\begin{thebibliography}{99}
+\small
+
+\bibitem{ar} Abreu, D., and Rubinstein, A. (1988).
+The structure of Nash equilibrium in repeated games with finite automata.
+\emph{Econometrica}, 56(6), 1259--1281.
+\href{https://doi.org/10.2307/1913097}{doi:10.2307/1913097}.
+
+\bibitem{althofer} Alth\"ofer, I. (1994).
+On sparse approximations to randomized strategies and convex combinations.
+\emph{Linear Algebra and its Applications}, 199, 339--355.
+\href{https://doi.org/10.1016/0024-3795(94)90357-3}{doi:10.1016/0024-3795(94)90357-3}.
+
+\bibitem{bcs09} Barlo, M., Carmona, G., and Sabourian, H. (2009).
+Repeated games with one-memory.
+\emph{Journal of Economic Theory}, 144(1), 312--336.
+\href{https://doi.org/10.1016/j.jet.2008.04.003}{doi:10.1016/j.jet.2008.04.003}.
+
+\bibitem{bcs16} Barlo, M., Carmona, G., and Sabourian, H. (2016).
+Bounded memory Folk Theorem.
+\emph{Journal of Economic Theory}, 163, 728--774.
+\href{https://doi.org/10.1016/j.jet.2016.03.001}{doi:10.1016/j.jet.2016.03.001}.
+
+\bibitem{barman} Barman, S. (2018).
+Approximating Nash equilibria and dense subgraphs via an approximate version of Carath\'eodory's theorem.
+\emph{SIAM Journal on Computing}, 47(3), 960--981.
+\href{https://doi.org/10.1137/15M1050574}{doi:10.1137/15M1050574}.
+
+\bibitem{bn} Bavly, G., and Neyman, A. (2014).
+Online concealed correlation and bounded rationality.
+\emph{Games and Economic Behavior}, 88, 71--89.
+\href{https://doi.org/10.1016/j.geb.2014.08.004}{doi:10.1016/j.geb.2014.08.004}.
+
+\bibitem{bp} Bavly, G., and Peretz, R. (2019).
+Limits of correlation in repeated games with bounded memory.
+\emph{Games and Economic Behavior}, 115, 131--145.
+\href{https://doi.org/10.1016/j.geb.2019.03.003}{doi:10.1016/j.geb.2019.03.003}.
+
+\bibitem{benporath} Ben-Porath, E. (1993).
+Repeated games with finite automata.
+\emph{Journal of Economic Theory}, 59(1), 17--32.
+\href{https://doi.org/10.1006/jeth.1993.1002}{doi:10.1006/jeth.1993.1002}.
+
+\bibitem{borgs} Borgs, C., Chayes, J., Immorlica, N., Kalai, A. T., Mirrokni, V., and Papadimitriou, C. (2010).
+The myth of the Folk Theorem.
+\emph{Games and Economic Behavior}, 70(1), 34--43.
+\href{https://doi.org/10.1016/j.geb.2009.04.016}{doi:10.1016/j.geb.2009.04.016}.
+
+\bibitem{friedman} Friedman, J. W. (1971).
+A non-cooperative equilibrium for supergames.
+\emph{Review of Economic Studies}, 38(1), 1--12.
+\href{https://doi.org/10.2307/2296617}{doi:10.2307/2296617}.
+
+\bibitem{fm86} Fudenberg, D., and Maskin, E. (1986).
+The folk theorem in repeated games with discounting or with incomplete information.
+\emph{Econometrica}, 54(3), 533--554.
+\href{https://doi.org/10.2307/1911307}{doi:10.2307/1911307}.
+
+\bibitem{fm91} Fudenberg, D., and Maskin, E. (1991).
+On the dispensability of public randomization in discounted repeated games.
+\emph{Journal of Economic Theory}, 53(2), 428--438.
+\href{https://doi.org/10.1016/0022-0531(91)90163-X}{doi:10.1016/0022-0531(91)90163-X}.
+
+\bibitem{gh} Gossner, O., and Hern\'andez, P. (2003).
+On the complexity of coordination.
+\emph{Mathematics of Operations Research}, 28(1), 127--140.
+\href{https://doi.org/10.1287/moor.28.1.127.14257}{doi:10.1287/moor.28.1.127.14257}.
+
+\bibitem{hps} Halpern, J. Y., Pass, R., and Seeman, L. (2019).
+The truth behind the myth of the Folk theorem.
+\emph{Games and Economic Behavior}, 117, 479--498.
+\href{https://doi.org/10.1016/j.geb.2019.04.008}{doi:10.1016/j.geb.2019.04.008}.
+
+\bibitem{hs} Hern\'andez, P., and Solan, E. (2016).
+Bounded computational capacity equilibrium.
+\emph{Journal of Economic Theory}, 163, 342--364.
+\href{https://doi.org/10.1016/j.jet.2016.02.007}{doi:10.1016/j.jet.2016.02.007}.
+
+\bibitem{hoeffding} Hoeffding, W. (1963).
+Probability inequalities for sums of bounded random variables.
+\emph{Journal of the American Statistical Association}, 58(301), 13--30.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+
+\bibitem{ks} Kalai, E., and Stanford, W. (1988).
+Finite rationality and interpersonal complexity in repeated games.
+\emph{Econometrica}, 56(2), 397--410.
+\href{https://doi.org/10.2307/1911078}{doi:10.2307/1911078}.
+
+\bibitem{ky} Klein, P., and Young, N. E. (2015).
+On the number of iterations for Dantzig--Wolfe optimization and packing-covering approximation algorithms.
+\emph{SIAM Journal on Computing}, 44(4), 1154--1172.
+\href{https://doi.org/10.1137/12087222X}{doi:10.1137/12087222X}. Preprint \href{https://arxiv.org/abs/cs/0205046}{arXiv:cs/0205046}.
+
+\bibitem{kuhn} Kuhn, H. W. (1953).
+Extensive games and the problem of information.
+In H. W. Kuhn and A. W. Tucker (eds.), \emph{Contributions to the Theory of Games II}, Annals of Mathematics Studies 28, 193--216. Princeton University Press.
+
+\bibitem{lmm} Lipton, R. J., Markakis, E., and Mehta, A. (2003).
+Playing large games using simple strategies.
+In \emph{Proceedings of the 4th ACM Conference on Electronic Commerce}, 36--41.
+\href{https://doi.org/10.1145/779928.779933}{doi:10.1145/779928.779933}.
+
+\bibitem{ly} Lipton, R. J., and Young, N. E. (1994).
+Simple strategies for large zero-sum games with applications to complexity theory.
+In \emph{Proceedings of the 26th Annual ACM Symposium on Theory of Computing (STOC)}, 734--740.
+\href{https://doi.org/10.1145/195058.195447}{doi:10.1145/195058.195447}. Preprint \href{https://arxiv.org/abs/cs/0205035}{arXiv:cs/0205035}.
+
+\bibitem{mo} Mailath, G. J., and Olszewski, W. (2011).
+Folk theorems with bounded recall under (almost) perfect monitoring.
+\emph{Games and Economic Behavior}, 71(1), 174--192.
+\href{https://doi.org/10.1016/j.geb.2010.11.002}{doi:10.1016/j.geb.2010.11.002}.
+
+\bibitem{ms} Mailath, G. J., and Samuelson, L. (2006).
+\emph{Repeated Games and Reputations: Long-Run Relationships}. Oxford University Press.
+\href{https://doi.org/10.1093/acprof:oso/9780195300796.001.0001}{doi:10.1093/acprof:oso/9780195300796.001.0001}.
+
+\bibitem{mplvw} Mirrokni, V., Paes Leme, R., Vladu, A., and Wong, S. C.-w. (2017).
+Tight bounds for approximate Carath\'eodory and beyond.
+In \emph{Proceedings of the 34th International Conference on Machine Learning}, PMLR 70, 2440--2448.
+
+\bibitem{neyman85} Neyman, A. (1985).
+Bounded complexity justifies cooperation in the finitely repeated prisoners' dilemma.
+\emph{Economics Letters}, 19(3), 227--229.
+\href{https://doi.org/10.1016/0165-1765(85)90026-6}{doi:10.1016/0165-1765(85)90026-6}.
+
+\bibitem{neyman98} Neyman, A. (1998).
+Finitely repeated games with finite automata.
+\emph{Mathematics of Operations Research}, 23(3), 513--552.
+\href{https://doi.org/10.1287/moor.23.3.513}{doi:10.1287/moor.23.3.513}.
+
+\bibitem{no99} Neyman, A., and Okada, D. (1999).
+Strategic entropy and complexity in repeated games.
+\emph{Games and Economic Behavior}, 29(1--2), 191--223.
+\href{https://doi.org/10.1006/game.1998.0674}{doi:10.1006/game.1998.0674}.
+
+\bibitem{no00} Neyman, A., and Okada, D. (2000).
+Two-person repeated games with finite automata.
+\emph{International Journal of Game Theory}, 29(3), 309--325.
+\href{https://doi.org/10.1007/s001820000040}{doi:10.1007/s001820000040}.
+
+\bibitem{peretz} Peretz, R. (2013).
+Correlation through bounded recall strategies.
+\emph{International Journal of Game Theory}, 42(4), 867--890.
+\href{https://doi.org/10.1007/s00182-012-0334-x}{doi:10.1007/s00182-012-0334-x}.
+
+\bibitem{rubinstein} Rubinstein, A. (1986).
+Finite automata play the repeated prisoner's dilemma.
+\emph{Journal of Economic Theory}, 39(1), 83--96.
+\href{https://doi.org/10.1016/0022-0531(86)90021-9}{doi:10.1016/0022-0531(86)90021-9}.
+
+\bibitem{sorin} Sorin, S. (1986).
+On repeated games with complete information.
+\emph{Mathematics of Operations Research}, 11(1), 147--160.
+\href{https://doi.org/10.1287/moor.11.1.147}{doi:10.1287/moor.11.1.147}.
+
+\end{thebibliography}
+\end{document}

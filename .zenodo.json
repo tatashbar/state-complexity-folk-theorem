@@ -1,0 +1,26 @@
+{
+  "title": "The Computational Limits of Cooperation: State Complexity and the Folk Theorem",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-16",
+  "creators": [
+    {
+      "name": "Atashbar, Tohid",
+      "orcid": "0009-0006-9907-2777"
+    }
+  ],
+  "description": "<p>How many internal states must each player's strategy have to implement a feasible payoff vector in a repeated game? The limits studied here are limits on the number of states of the finite machine that carries out a player's strategy; computing time is not measured. Each player uses one machine, which may randomize privately in its actions and its transitions, and all players observe the action profile and a public signal with r equally likely values. For the class of games with a pure stage Nash equilibrium that gives every player at least 1/4 less than the target, and with action sets that may grow with the number N of players, the worst-case number of states per player needed for a subgame-perfect equilibrium within epsilon of the target is of order 1 + ln N/(r epsilon^2). The lower bound holds for every discount factor and even when incentives are ignored. The upper bound is attained by exact subgame-perfect equilibria of deterministic machines once players are patient enough. The lower bound comes from a game in which two coordinators must agree on one of many labels: each coordinator's most likely label in each state and signal yields a lottery with few labels that approximates the target. It needs the restriction to one machine per player, all of whose states are counted: if a player could privately draw one of several machines before play and only the size of each machine were counted, fewer states could suffice for the same accuracy (in an example, four per coordinator instead of sixteen). In a member of this family with 254 players, no public signal (r = 1), accuracy 0.015 and discount factor 0.99, the least number of states per player is exactly ten. If the control of the label is split among pairs of players with two actions each, two states per player suffice for patient players. When the target is close to the average of a short deterministic cycle of length K, the standard cycle with reversion to the stage equilibrium enforces it with one state beyond the K states of the cycle.</p><p>Limits: the measure is the number of states, not computing time or the size of the machines' tables; the class requires a common pure stage Nash punishment with margin 1/4, which is stronger than individual rationality; each player uses one machine and all its states are counted, and in an example the lower bound fails if machines may be drawn privately before play with only their individual sizes counted; the lower bound uses games whose action sets grow with N, is proved for accuracies (N-2)^(-1/10) &le; epsilon &le; 1/32, which requires N &ge; 2^50 + 2, and rests on a matrix shown to exist by a probabilistic argument; the constants 1/1026 and 2.08 of the two bounds differ by a large factor; the number of states is a cap, not a cost; with binary actions the worst case is not determined; no lower bound caused by incentives alone is established; monitoring is perfect and current private draws are independent given the past.</p><p>The paper, its LaTeX source, the programs (Python 3.11.0, standard library only) and their saved outputs are at https://github.com/tatashbar/state-complexity-folk-theorem; the file code/README.md gives the command, the run time and the statement supported by each program.</p><p><strong>How this work was carried out.</strong> The modeling work in this paper was carried out by the author with the use of two AI systems, Astra 6.3 (OpenAI) and Claude Fable 5.2 (Anthropic), under the author's direction and step-by-step guidance. The author has read the statements of the results and followed the overall structure of the proofs, but has not checked every argument line by line. The line-by-line verification was delegated to a second AI system, Claude Fable 5.2, which checked the arguments separately and corrected them where needed. The author is responsible for the content and for any errors. Not yet peer reviewed.</p><p>The views expressed are those of the author and do not necessarily represent the views of the IMF, its Executive Board, or IMF management.</p><p>Licence: paper and saved outputs CC BY 4.0; programs MIT.</p>",
+  "keywords": [
+    "repeated games",
+    "finite automata",
+    "strategic complexity",
+    "bounded memory",
+    "folk theorem",
+    "public randomization",
+    "sparse approximation"
+  ],
+  "access_right": "open",
+  "language": "eng",
+  "license": "cc-by-4.0",
+  "version": "1.0"
+}
