@@ -1,0 +1,13 @@
+Range: [d^(-1/10), 1/32] is nonempty iff d >= 32^10 = 2^50 = 1,125,899,906,842,624; there lambda = 50 ln 2 lies in (34.5, 35.0)
+Step 1 of Lemma 4: 1024 (eps + eps^2) <= 33 < 50 ln 2, so k >= 1/eps
+Step 2: D(z||1/2) <= 4 (z - 1/2)^2 <= 196 eps^2
+Step 3: 1 - 196/1024 = 207/256; 207/256 - 1/5 - 11/20 = 15/256; 512 e^(15 lambda/256) >= 512 (15/256) lambda = 30 lambda >= lambda for all lambda >= 0
+Step 5: at d = 2^50, e^(3 lambda/20) = 2^7.5 > 181 > lambda^2/256 (< 4.79); d^(7/20) = 2^17.5 > 185000 > 4 (lambda + 1); the failure probability of the union bound is at most exp(-d^(7/20)/2)
+Step 6: ln(2 d exp(-2 d^(4/5))) at d = 2^50 is about -2.199e+12
+Theorem 1(c): ln N - ln d <= 2/d <= ln N/1025, so k + 1 > ln N/(1025 eps^2) and M >= max(1, y/1025) >= (1 + y)/1026, y = ln N/(r eps^2)
+              L + 1 < 2 + 2y + 2 ln 4/(r eps^2) <= 2 + 2.08 y <= 2.08 (1 + y), since ln 4 <= 0.04 ln N for N >= 2^50
+  N = 2^50 + 2, eps = 1/32, r = 1: k = 34, lower bound max(1, ceil((k+1)/r)) = 35, L = 73818, upper bound L + 1 = 73819, patience 1 - delta <= eps/(2L) = 2.117e-07
+  N = 2^50 + 2, eps = 1/32, r = 1000000: k = 34, lower bound max(1, ceil((k+1)/r)) = 1, L = 1, upper bound L + 1 = 2, patience 1 - delta <= eps/(2L) = 1.562e-02
+  N = 2^100, eps = 1/32, r = 1: k = 69, lower bound max(1, ceil((k+1)/r)) = 70, L = 144796, upper bound L + 1 = 144797, patience 1 - delta <= eps/(2L) = 1.079e-07
+  N = 2^100, eps = 1/64, r = 1: k = 277, lower bound max(1, ceil((k+1)/r)) = 278, L = 579183, upper bound L + 1 = 579184, patience 1 - delta <= eps/(2L) = 1.349e-08
+All checks passed.

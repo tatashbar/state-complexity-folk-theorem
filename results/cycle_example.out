@@ -1,0 +1,23 @@
+Proposition 2, cyclic equilibrium (exact rational arithmetic)
+labels  discount  beneficiaries  phase tests  min continuation  max error
+     4     0.990              6           24          0.494975   0.005025
+     4     0.999              6           24          0.499500   0.000500
+     6     0.990             20          120          0.492463   0.007537
+     6     0.999             20          120          0.499250   0.000750
+     8     0.990             70          560          0.489951   0.010049
+     8     0.999             70          560          0.499000   0.001000
+    10     0.990            252         2520          0.487440   0.012560
+    10     0.999            252         2520          0.498749   0.001251
+    12     0.990            924        11088          0.484929   0.015071
+    12     0.999            924        11088          0.498499   0.001501
+Total phase tests (recursion, incentive inequality): 28624
+Closed forms min = h/(1+h), max = 1/(1+h), h = delta^(n/2): checked for all rows.
+
+Numerical instance (Section 7): n = 10, epsilon = 3/200, delta = 99/100
+  players N = 2 + C(10,5) = 254
+  lower bound n(1-eps)/(1+4eps) = 985/106 = 9.2925, ceiling 10
+  cycle error 490099501/39019800998 = 0.0125603 < epsilon = 0.015
+  smallest continuation 0.487440 >= 1 - delta = 0.01 (incentive)
+  states used by the profile of Proposition 2(b): 10 per coordinator, 2 per beneficiary
+  note: n = 12, delta = 0.990: error 0.015071 exceeds 0.015 (incentives hold)
+All checks passed.

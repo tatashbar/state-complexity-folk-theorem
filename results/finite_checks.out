@@ -1,0 +1,8 @@
+Part 1 (Lemma 2): modal-label inequality, four labels, probabilities in multiples of 1/6
+  output laws: 84; ordered pairs: 7056; inequalities checked (one per modal label, ties included): 8736
+Part 2 (Proposition 3): two-state bit machines, b = 2, ..., 10 pairs (4 to 1024 labels)
+  checks (cycle, single-bit deviations, joint deviations of a pair, grabs): 57349
+  every player uses 2 states: checked
+Part 3 (Remark 2): private draw of one of four 4-state machines, n = 16 labels, delta = 99/100
+  sup error of the value: 3/320 = 0.009375; Proposition 2(a) at this accuracy requires ceil(n(1-eps)/(1+4eps)) = 16 states per coordinator
+All checks passed.

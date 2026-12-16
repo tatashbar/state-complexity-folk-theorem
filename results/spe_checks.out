@@ -1,0 +1,20 @@
+Exact subgame-perfection checks (one-shot deviations at every reachable joint state)
+
+Proposition 2(b): coordinators with n phase states, beneficiaries with two states
+  n =  4, delta = 99/100: joint states 8, one-shot deviations checked 96, violations 0, largest gain 0, states: coordinators 4, beneficiaries 2, initial error 0.0050250
+  n =  6, delta = 99/100: joint states 12, one-shot deviations checked 360, violations 0, largest gain 0, states: coordinators 6, beneficiaries 2, initial error 0.0075372
+  n =  8, delta = 99/100: joint states 16, one-shot deviations checked 1344, violations 0, largest gain 0, states: coordinators 8, beneficiaries 2, initial error 0.0100490
+  n = 10, delta = 99/100: joint states 20, one-shot deviations checked 5400, violations 0, largest gain 0, states: coordinators 10, beneficiaries 2, initial error 0.0125603
+  n = 12, delta = 99/100: joint states 24, one-shot deviations checked 22704, violations 0, largest gain 0, states: coordinators 12, beneficiaries 2, initial error 0.0150709
+  n =  4, delta = 9/10: joint states 8, one-shot deviations checked 96, violations 0, largest gain 0, states: coordinators 4, beneficiaries 2, initial error 0.0524862
+  n =  6, delta = 9/10: joint states 12, one-shot deviations checked 360, violations 0, largest gain 0, states: coordinators 6, beneficiaries 2, initial error 0.0783690
+  n = 10 (N = 254), delta = 0.99: initial error below 0.015, so ten states suffice
+  check of the checker: n = 4, delta = 1/2: 12 violations found, largest gain 3/10
+
+Proposition 3: two-state bit machines and two-state beneficiaries
+  b = 2 (n = 4), delta = 99/100: joint states 8, one-shot deviations checked 80, violations 0, largest gain 0, states per player 2, initial error 0.0050250
+  b = 3 (n = 8), delta = 99/100: joint states 16, one-shot deviations checked 1216, violations 0, largest gain 0, states per player 2, initial error 0.0100490
+  b = 2 (n = 4), delta = 9/10: joint states 8, one-shot deviations checked 80, violations 0, largest gain 0, states per player 2, initial error 0.0524862
+  b = 3 (n = 8), delta = 9/10: joint states 16, one-shot deviations checked 1216, violations 0, largest gain 0, states per player 2, initial error 0.1038283
+  check of the checker: b = 2, delta = 1/2: 12 violations found
+All checks passed.
